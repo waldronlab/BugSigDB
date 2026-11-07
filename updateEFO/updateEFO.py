@@ -10,6 +10,8 @@ import requests
 import json
 import validators
 
+from label_report import duplicate_report, page_report, select_current_term
+
 isSilent = True
 logfileName = False
 
@@ -56,6 +58,10 @@ def entry(wikisite, wikipath, user, password, dry, verbose, logfile, protocol, s
     processed = 0
     updated = 0
     skipped = 0
+    mismatch_count = 0
+    obsolete_count = 0
+    not_found_count = 0
+    titles_by_id = {}
 
     if verbose:
         isSilent = False
@@ -136,7 +142,23 @@ def entry(wikisite, wikipath, user, password, dry, verbose, logfile, protocol, s
             terms = ols_data['_embedded']['terms']
             if not len(terms):
                 echo('\tTerms not found!')
+                for line in page_report(page.page_title, [], linkValue):
+                    echo("\t" + line)
+                    not_found_count = not_found_count + 1
                 continue
+            for line in page_report(page.page_title, terms, linkValue):
+                echo("\t" + line)
+                if line.startswith('LABEL_MISMATCH'):
+                    mismatch_count = mismatch_count + 1
+                elif line.startswith('OBSOLETE'):
+                    obsolete_count = obsolete_count + 1
+                elif line.startswith('NOT_FOUND'):
+                    not_found_count = not_found_count + 1
+            selected = select_current_term(terms)
+            if selected and selected.get('obo_id'):
+                bucket = titles_by_id.setdefault(selected['obo_id'], [])
+                if page.page_title not in bucket:
+                    bucket.append(page.page_title)
             for term in terms:
                 label = term['label']
                 echo("\t\t%s" % label)
@@ -190,8 +212,15 @@ def entry(wikisite, wikipath, user, password, dry, verbose, logfile, protocol, s
     if isSilent:
         spinner.finish()
 
+    duplicate_count = 0
+    for line in duplicate_report(titles_by_id):
+        echo(line)
+        duplicate_count = duplicate_count + 1
+
     echo("Done!")
     echo("\nProcessed %s pages, Updated %s pages, Skipped %s pages due to OLS API errors" % (processed, updated, skipped))
+    echo("Label report: %s mismatches, %s obsolete, %s not found, %s duplicate ids" % (
+        mismatch_count, obsolete_count, not_found_count, duplicate_count))
 
 
 def echo(text):
