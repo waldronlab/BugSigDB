@@ -501,6 +501,14 @@ wfLoadExtension( 'Widgets' );
 // MBSD-370
 wfLoadExtension( 'CrawlerProtection' );
 
+// WLDR-462
+wfLoadExtension( 'OAuth' );
+$wgOAuth2PrivateKey = '/secrets/wiki-oauth-keys/private.key';
+$wgOAuth2PublicKey = '/secrets/wiki-oauth-keys/public.key';
+$wgGroupPermissions['sysop']['mwoauthproposeconsumer'] = true;
+$wgGroupPermissions['sysop']['mwoauthupdateownconsumer'] = true;
+$wgGroupPermissions['sysop']['mwoauthmanageconsumer'] = true;
+
 if ( getenv( 'SMTP_SERVER' ) ) {
 	$wgSMTP = [
 		'host' => getenv( 'SMTP_SERVER' ),
