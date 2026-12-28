@@ -326,6 +326,11 @@ $wgFooterIcons['poweredby']['semanticmediawiki'] = [
 	'height' => '48'
 ];
 
+// MBSD-459: remove the extra SMW logo that Semantic MediaWiki adds itself
+// (extensions/SemanticMediaWiki/res/smw/assets/logo_footer.svg).
+// Keep the custom smw.png icon defined above.
+$wgFooterIcons['poweredbysmw']['semanticmediawiki'] = false;
+
 $wgGTagAnalyticsId = 'G-YKH03F3F5K';
 $wgGroupPermissions['bot']['gtag-exempt'] = true;
 $wgGTagAnonymizeIP = true;
